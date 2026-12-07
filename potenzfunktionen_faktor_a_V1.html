@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Faktor a">
+<meta name="format-detection" content="telephone=no">
+<title>Potenzfunktionen – der Faktor a</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--ink:#1d2330;--muted:#5b6475;--line:#d9dde5;--accent:#2f5fd0;--ok:#1c7c3b;--okbg:#e6f4ea;--bad:#b3261e;--badbg:#fce8e6;--c1:#d1462f;--pos:#1f7a4d;--neg:#8a3fb0}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  button,label{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  body{margin:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{font-size:1.25rem;margin:0;flex:1}
+  .crumb{color:var(--muted);font-size:.95rem}
+  main{max-width:960px;margin:0 auto;padding:18px 16px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+  .card h2{font-size:1.05rem;margin:0 0 8px}
+  .hide{display:none!important}
+  .btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-weight:600;padding:12px 16px;min-height:44px;border-radius:10px;cursor:pointer;-webkit-appearance:none}
+  .btn.sec{background:#fff;color:var(--accent)}
+  .btn:disabled{background:#c5cad4;border-color:#c5cad4;color:#fff;cursor:not-allowed}
+  .big{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+  .big button{flex:1 1 260px;min-height:150px;border-radius:18px;border:2px solid var(--line);background:#fff;font:inherit;cursor:pointer;padding:18px;text-align:center}
+  .big button .t{font-size:1.9rem;font-weight:700;display:block;margin-bottom:6px;font-family:"STIX Two Math","Cambria Math",Cambria,"Times New Roman",serif;font-style:italic}
+  .big button .s{color:var(--muted);font-size:1rem}
+  .big button.p{border-color:var(--pos);background:#e6f4ea}.big button.p .t{color:var(--pos)}
+  .big button.n{border-color:var(--neg);background:#f0e4f7}.big button.n .t{color:var(--neg)}
+  .big button:active{transform:scale(.98)}
+  canvas{width:100%;aspect-ratio:1/1;max-height:640px;display:block;background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .plotcard{padding:10px 14px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:16px}
+  .plotcard .term{font-size:1.15rem;line-height:1.35;display:flex;flex-wrap:wrap;gap:2px 28px}
+  .plotcard .term div{white-space:nowrap}
+  .plotwrap{max-width:min(100%,46vh,46dvh);margin:0 auto;width:100%}
+  .pill{justify-self:start;color:#fff;font-weight:700;border-radius:999px;padding:3px 14px;font-size:1rem}
+  .plotcard{border:3px solid var(--rc,var(--line))}
+  @media (min-width:700px){.pill{grid-column:1 / -1}}
+  .ctrl{min-width:0}
+  .ctrl .slider{margin:2px 0}
+  .ctrl .note{margin:0 0 2px}
+  .ctrl .nsel{margin:2px 0}
+  .ctrl .zoom{margin-top:2px}
+  #aval{display:inline-block;min-width:3.4em;font-variant-numeric:tabular-nums;font-style:normal}
+  @media (min-width:700px){
+    .plotcard{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:center}
+    .plotcard .term{grid-column:1 / -1;font-size:1.4rem}
+    .plotwrap{max-width:min(100%,56vh,56dvh);margin:0}
+  }
+  .slider{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+  .slider label{font-weight:700;font-size:1.05rem}
+  .slider input[type=range]{flex:1;-webkit-appearance:none;appearance:none;background:transparent;height:44px;margin:0;touch-action:pan-y;cursor:pointer}
+  .slider input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#cfd5e1}
+  .slider input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#cfd5e1}
+  .slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .slider input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid #fff}
+  .numrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+  .numrow input[type=text]{font:inherit;font-size:18px;width:6em;min-height:44px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:#fff;color:var(--ink);-webkit-appearance:none}
+  .opts{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+  .opts label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+  .opts input{width:22px;height:22px;margin:0;accent-color:var(--accent)}
+  .zoom{display:flex;gap:8px;align-items:center;margin-top:6px}
+  
+  .nsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+  .chip{appearance:none;border:2px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;padding:8px 16px;min-height:44px;border-radius:999px;cursor:pointer;-webkit-appearance:none}
+  .chip:disabled,.btn:disabled{opacity:.5}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .note{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+  .math{font-family:"STIX Two Math","Cambria Math",Cambria,"Times New Roman",Times,serif;font-style:italic}
+  .math sup{font-style:normal}
+  sup{font-size:.7em;line-height:0}
+  .q h3{font-size:1rem;margin:0 0 2px}
+  .q .task{margin:0 0 4px}
+  .q .hint{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:10px;min-height:44px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+  .opt:hover{background:#f3f5fa}
+  .opt .l{font-weight:700;width:1.2em;flex:none}
+  .opt input{flex:none;width:22px;height:22px;margin:.1em 0 0;accent-color:var(--accent)}
+  .opt.ok{background:var(--okbg);border-color:#9bd1ad}
+  .opt.bad{background:var(--badbg);border-color:#e6a8a3}
+  .opt.miss{border:1px dashed var(--ok)}
+  .fb{margin-top:8px;font-weight:600;min-height:1.3em}
+  .fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .sum{font-weight:700}
+  .sprint{border:2px dashed #e0a800;background:#fffaf0}
+  .sprint h2{color:#8a6100}
+  details{margin-top:8px}summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:36px}
+  html{touch-action:manipulation}
+  body{-webkit-touch-callout:none}
+  .aval{display:inline-block;min-width:5.2em;min-height:44px;line-height:44px;text-align:center;font-size:18px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:#fff;font-variant-numeric:tabular-nums}
+  .help{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8f9fc}
+  .help h3{font-size:.95rem;margin:8px 0 4px;color:var(--muted)}
+  .help h3:first-child{margin-top:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{background:#fff;border:1px solid #c9d2e8;border-radius:999px;padding:5px 12px;font-size:.95rem}
+  @media (orientation:landscape) and (max-height:520px){
+    header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}h1{font-size:1.05rem}
+    .plotwrap{max-width:min(100%,calc(100dvh - 110px))}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Potenzfunktionen – der Faktor <span class="math">a</span></h1>
+  <span class="crumb" id="crumb"></span>
+  <button class="btn sec hide" id="toMenu" type="button">⌂ Menü</button>
+</header>
+<main>
+  <!-- Menü 1: Gruppe -->
+  <section id="m1">
+    <div class="card">
+      <h2>Wähle die Gruppe, die du untersuchst.</h2>
+      <div class="big">
+        <button class="p" data-g="p" type="button"><span class="t">a &gt; 0</span><span class="s">Gruppe a größer 0</span></button>
+        <button class="n" data-g="n" type="button"><span class="t">a &lt; 0</span><span class="s">Gruppe a kleiner 0</span></button>
+      </div>
+    </div>
+  </section>
+  <!-- Menü 2: Bereich -->
+  <section id="m2" class="hide">
+    <div class="card">
+      <h2 id="m2h">Wofür bist du zuständig?</h2>
+      <p style="margin:0">Du und deine Partnerin / dein Partner untersucht <b>verschiedene</b> Bereiche von <span class="math">a</span>. Besprecht kurz, wer welchen übernimmt.</p>
+      <div class="big" id="m2b"></div>
+      <p style="margin-top:14px"><button class="btn sec" id="m2back" type="button">◀ Zurück</button></p>
+    </div>
+  </section>
+  <!-- Untersuchung -->
+  <section id="test" class="hide">
+    <div class="card">
+      <h2>Auftrag</h2>
+      <p style="margin:0 0 6px"><b>Think:</b> Bearbeite zuerst die Fragen unter dem Graphen. Beschreibe danach in deiner eigenen Spalte der Tabelle die Veränderung von <b>f</b> zu <b>g</b>. Den Exponenten <span class="math">n</span> kannst du in der App wechseln.</p>
+      <p id="stageNote" class="hide" style="margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fff6d6;border:1px solid #e0c35a"></p>
+      <p style="margin:0 0 6px"><b>Pair:</b> Tauscht euch mit eurer Partnerin / eurem Partner aus, die/der denselben Vorzeichen-Fall, aber den anderen Bereich untersucht hat. Was ist bei euch gleich, was ist anders? Ergänzt eure Tabelle.</p>
+      <p style="margin:0"><b>Fragen unten:</b> Bearbeite sie, bevor du die Veränderung in deiner Spalte der Tabelle beschreibst. Sie helfen dir, deine Beobachtungen zu ordnen.</p>
+      <div class="row"><button class="btn sec" id="helpBtn" type="button" aria-expanded="false">Formulierungshilfen anzeigen</button></div>
+      <div class="help hide" id="help"></div>
+    </div>
+    <section class="card plotcard" id="plotcard">
+      <div class="pill" id="rcPill"></div>
+      <div class="term math" id="term"></div>
+      <div class="plotwrap"><canvas id="cv" aria-label="Graph der Funktion g"></canvas></div>
+      <div class="ctrl">
+        <div class="slider">
+          <label for="a" class="math">a = <span id="aval" role="status" aria-label="Wert von a"></span></label>
+          <input type="range" id="a" min="0" max="1" step="0.05" value="0.5">
+        </div>
+        <p class="note" id="rangeNote"></p>
+        <div class="nsel"><span>Exponent <span class="math">n</span>:</span>
+          <button class="chip" id="n2" type="button" aria-pressed="true"><span class="math">x<sup>2</sup></span></button>
+          <button class="chip" id="n3" type="button" aria-pressed="false"><span class="math">x<sup>3</sup></span></button>
+        </div>
+        <div class="zoom"><span>Ansicht:</span>
+          <button class="btn sec" id="zout" type="button" aria-label="Herauszoomen">−</button>
+          <button class="btn sec" id="zin" type="button" aria-label="Hineinzoomen">+</button>
+        </div>
+      </div>
+    </section>
+    <div id="quiz"></div>
+    <div class="card"><span class="sum" id="sum"></span></div>
+    <section class="card sprint" id="sprint">
+      <h2>⚡ Sprinteraufgabe</h2>
+      <p id="sprintQ" style="margin:0 0 6px"></p>
+      <div class="row"><button class="btn sec" id="unlock" type="button"></button></div>
+      <details><summary>Tipp</summary><p id="sprintTip" style="margin:6px 0 0"></p></details>
+    </section>
+  </section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const de1=v=>{const r=Math.round(v*100)/100;return String(r).replace(".",",").replace("-","−")};
+
+/* ===== Fälle ===== */
+const CASES={
+ p1:{col:"#2f6fe0",g:"p",label:"0 < a < 1",lo:.05,hi:1,step:.05,def:.5,half:3,big:false},
+ p2:{col:"#f08a00",g:"p",label:"a > 1",lo:1,hi:5,step:.1,def:2,half:4,big:true},
+ n1:{col:"#e01b1b",g:"n",label:"−1 < a < 0",lo:-1,hi:-.05,step:.05,def:-.5,half:3,big:false},
+ n2:{col:"#e0218a",g:"n",label:"a < −1",lo:-5,hi:-1,step:.1,def:-2,half:4,big:true}
+};
+const WIDE={p:{lo:.05,hi:5,step:.05},n:{lo:-5,hi:-.05,step:.05}};
+
+/* ===== Fragen ===== */
+const W="Wähle alle richtigen Antworten aus.";
+function posQ(big){return [
+ {t:"Veränderung des Graphen",q:"Wähle verschiedene Werte für <i class='math'>a</i>. Wie unterscheidet sich der Graph von <i class='math'>g</i> vom Ausgangsgraphen, dem Graphen von <i class='math'>f(x) = x<sup>n</sup></i>?",
+  o:["Er verläuft in y-Richtung steiler (gestreckt).","Er verläuft in y-Richtung flacher (gestaucht).","Er ist an der x-Achse gespiegelt.","Er ist an der y-Achse gespiegelt.","Er ist nach oben verschoben."],c:big?[0]:[1]},
+ {t:"Der Punkt bei x = 1",q:"Beachte die Markierungen an den Achsen. Durch welchen Punkt geht der Graph von <i class='math'>g</i> für <i class='math'>x</i> = 1?",
+  o:["(1 | 1)","(1 | a)","(a | 1)","(a | a)"],c:[1]},
+ {t:"Die Punkte bei x = −1, 0 und 1",q:"Beim Ausgangsgraphen <i class='math'>f</i> sind die Punkte bei <i class='math'>x</i> = −1, 0 und 1 durch <i class='math'>n</i> festgelegt. Was ändert sich beim Graphen von <i class='math'>g</i>?",
+  o:["Die y-Werte bei x = −1 und x = 1 sind a-mal so groß wie bei f. Der Ursprung (0 | 0) bleibt.","Die y-Werte bei x = −1 und x = 1 bleiben gleich wie bei f. Nur der Ursprung ändert sich.","Alle drei Punkte verschieben sich um a nach oben oder unten.","Die x-Werte der Punkte werden mit a multipliziert."],c:[0]},
+ {t:"Gemeinsame Punkte von f und g",q:"Welche Punkte haben der Graph von <i class='math'>f</i> und der Graph von <i class='math'>g</i> gemeinsam, wenn <i class='math'>a</i> ≠ 1 ist?",
+  o:["Nur den Ursprung (0 | 0).","Den Ursprung (0 | 0) und den Punkt (1 | 1).","Den Ursprung sowie die Punkte bei x = −1 und x = 1.","Keinen Punkt."],c:[0]},
+ {t:"Was bleibt gleich?",q:"Welche Eigenschaften hat der Graph von <i class='math'>g</i> genauso wie der Graph von <i class='math'>f(x) = x<sup>n</sup></i>?",
+  o:["Er geht durch den Ursprung (0 | 0).","Er geht durch den Punkt (1 | 1).","Das Symmetrieverhalten (achsen- bzw. punktsymmetrisch) ist dasselbe.","Er verläuft für x &gt; 0 oberhalb der x-Achse.","Er ist an der x-Achse gespiegelt."],c:[0,2,3]},
+ {t:"Vergleich der Funktionswerte",q:"Vergleiche die Funktionswerte für <i class='math'>x</i> &gt; 0. Welche Aussage stimmt?",
+  o:["g(x) &gt; f(x)","g(x) &lt; f(x)","g(x) = f(x)"],c:big?[0]:[1]},
+ {t:"Gilt das für jeden Exponenten?",q:"Gilt deine Beobachtung für jede Art von Exponent (gerade und ungerade)?",
+  o:["Ja, sie gilt für gerade und für ungerade Exponenten.","Nein, sie gilt nur für gerade Exponenten.","Nein, sie gilt nur für ungerade Exponenten."],c:[0]}
+];}
+function negQ(big){return [
+ {s:1,t:"Was fällt am meisten auf?",q:"Für <i class='math'>a</i> = −1 und <i class='math'>n</i> = 2 ist der Graph von <i class='math'>g</i> eingestellt. Vergleiche mit dem Ausgangsgraphen <i class='math'>f(x) = x<sup>2</sup></i>. Was fällt am meisten auf?",
+  o:["Der Graph von g ist an der x-Achse gespiegelt.","Der Graph von g ist an der y-Achse gespiegelt.","Der Graph von g ist nach unten verschoben.","Der Graph von g ist nur gestreckt oder gestaucht, aber nicht gespiegelt."],c:[0]},
+ {s:1,t:"Abgrenzung: nicht die y-Achse",q:"Warum kann es keine Spiegelung an der <b>y</b>-Achse sein?",
+  o:["Der Graph von f(x) = x<sup>2</sup> ist selbst achsensymmetrisch zur y-Achse. Eine Spiegelung an der y-Achse würde ihn gar nicht verändern.","Bei einer Spiegelung an der y-Achse würden sich oben und unten vertauschen.","Weil der Graph von g durch den Ursprung geht."],c:[0]},
+ {s:1,t:"Der Sonderfall a = −1",q:"Was gilt für <i class='math'>a</i> = −1 im Vergleich zum Ausgangsgraphen?",
+  o:["Er ist nur an der x-Achse gespiegelt, aber weder gestreckt noch gestaucht.","Er stimmt mit dem Ausgangsgraphen überein.","Er ist gespiegelt und zusätzlich gestreckt.","Er ist gespiegelt und zusätzlich gestaucht."],c:[0]},
+ {s:2,t:"Der Sonderfall n = 3",q:"Wähle <i class='math'>n</i> = 3. Hier sieht die Spiegelung an der x-Achse genauso aus wie eine Spiegelung an der y-Achse. Warum?",
+  o:["Der Graph von f(x) = x<sup>3</sup> ist punktsymmetrisch zum Ursprung. Das Spiegelbild an der x-Achse und an der y-Achse ist deshalb dasselbe.","Bei n = 3 gibt es keine Spiegelung.","Weil 3 größer als 2 ist."],c:[0]},
+ {s:2,t:"Der Punkt bei x = 1",q:"Beachte die Markierungen an den Achsen. Wo liegt der Punkt des Graphen von <i class='math'>g</i> bei <i class='math'>x</i> = 1?",
+  o:["oberhalb der x-Achse, bei (1 | −a)","unterhalb der x-Achse, bei (1 | a)","auf der x-Achse"],c:[1]},
+ {s:2,t:"Die Punkte bei x = −1, 0 und 1",q:"Beim Ausgangsgraphen <i class='math'>f</i> sind die Punkte bei <i class='math'>x</i> = −1, 0 und 1 durch <i class='math'>n</i> festgelegt. Was ändert sich beim Graphen von <i class='math'>g</i>?",
+  o:["Die y-Werte bei x = −1 und x = 1 sind a-mal so groß wie bei f. Der Ursprung (0 | 0) bleibt.","Die y-Werte bei x = −1 und x = 1 bleiben gleich wie bei f. Nur der Ursprung ändert sich.","Alle drei Punkte verschieben sich um a nach oben oder unten.","Die x-Werte der Punkte werden mit a multipliziert."],c:[0]},
+ {s:2,t:"Gemeinsame Punkte von f und g",q:"Welche Punkte haben der Graph von <i class='math'>f</i> und der Graph von <i class='math'>g</i> gemeinsam, wenn <i class='math'>a</i> ≠ 1 ist?",
+  o:["Nur den Ursprung (0 | 0).","Den Ursprung (0 | 0) und den Punkt (1 | 1).","Den Ursprung sowie die Punkte bei x = −1 und x = 1.","Keinen Punkt."],c:[0]},
+ {s:2,t:"Zusätzlich zur Spiegelung",q:"Der Graph von <i class='math'>g</i> ist nicht nur gespiegelt. Was passiert zusätzlich im Vergleich zum Spiegelbild des Ausgangsgraphen an der x-Achse?",
+  o:["Er ist zusätzlich in y-Richtung gestreckt (steiler).","Er ist zusätzlich in y-Richtung gestaucht (flacher).","Er ist zusätzlich an der y-Achse gespiegelt.","Es passiert nichts Weiteres."],c:big?[0]:[1]},
+ {s:2,t:"Vergleich mit dem Spiegelbild",q:"Der Graph von <i class='math'>h</i> mit <i class='math'>h(x) = −x<sup>n</sup></i> ist das Spiegelbild des Ausgangsgraphen an der x-Achse. Wie verläuft der Graph von <i class='math'>g</i> im Vergleich zum Graphen von <i class='math'>h</i>?",
+  o:["Er verläuft in y-Richtung steiler (gestreckt).","Er verläuft in y-Richtung flacher (gestaucht).","Er ist an der y-Achse gespiegelt.","Er verläuft genauso wie der Graph von h."],c:big?[0]:[1]},
+ {s:2,t:"Gilt das für jeden Exponenten?",q:"Gilt deine Beobachtung für jede Art von Exponent (gerade und ungerade)?",
+  o:["Ja, sie gilt für gerade und für ungerade Exponenten.","Nein, sie gilt nur für gerade Exponenten.","Nein, sie gilt nur für ungerade Exponenten."],c:[0]}
+];}
+const QUIZ={p1:posQ(false),p2:posQ(true),n1:negQ(false),n2:negQ(true)};
+const SPRINT={
+ p:{q:"Was ist der Unterschied zwischen <i class='math'>a</i> &gt; 1 und 0 &lt; <i class='math'>a</i> &lt; 1? Schalte dafür den zweiten Bereich frei, vergleiche beide Fälle und begründe mit dem Punkt (1 | <i class='math'>a</i>).",tip:"Stelle <i class='math'>a</i> = 1 ein. Was passiert mit dem Graphen, wenn <i class='math'>a</i> größer bzw. kleiner als 1 wird?"},
+ n:{q:"Was ist der Unterschied zwischen <i class='math'>a</i> &lt; −1 und −1 &lt; <i class='math'>a</i> &lt; 0? Schalte dafür den zweiten Bereich frei und vergleiche beide Fälle mit dem Ausgangsgraphen. Was ist bei <i class='math'>a</i> = −1 besonders?",tip:"Stelle <i class='math'>a</i> = −1 ein und blende den Ausgangsgraphen ein. Wie liegen die beiden Graphen zueinander? Was passiert, wenn <i class='math'>a</i> kleiner bzw. größer als −1 wird?"}
+};
+
+/* ===== Zustand ===== */
+let grp=null,key=null,n=2,a=.5,half=3,wide=false;
+const MAX_TRIES=3;
+const qstate={};Object.keys(QUIZ).forEach(k=>qstate[k]=QUIZ[k].map(()=>({sel:new Set(),tries:MAX_TRIES,done:false,solved:false})));
+const savedA={},stage={};
+const range=()=>{const c=CASES[key];if(c.g==="n"&&stage[key]===1)return Object.assign({},c,{lo:-1,hi:-1});return wide?Object.assign({},c,WIDE[c.g]):c};
+
+/* ===== Menü ===== */
+function show(id){["m1","m2","test"].forEach(s=>$(s).classList.toggle("hide",s!==id));$("toMenu").classList.toggle("hide",id==="m1");
+  $("crumb").textContent=id==="m1"?"":(id==="m2"?(grp==="p"?"Gruppe a > 0":"Gruppe a < 0"):`Gruppe ${grp==="p"?"a > 0":"a < 0"} · Bereich ${CASES[key].label}`);}
+document.querySelectorAll("#m1 [data-g]").forEach(b=>b.onclick=()=>{
+  grp=b.dataset.g;const ks=grp==="p"?["p1","p2"]:["n1","n2"];
+  $("m2b").innerHTML=ks.map(k=>`<button class="${grp}" data-k="${k}" type="button" style="border-color:${CASES[k].col};background:${CASES[k].col}14"><span class="t" style="color:${CASES[k].col}">${CASES[k].label}</span><span class="s">${({p1:"a liegt zwischen 0 und 1",p2:"a ist größer als 1",n1:"a liegt zwischen −1 und 0",n2:"a ist kleiner als −1"})[k]}</span></button>`).join("");
+  $("m2b").querySelectorAll("button").forEach(c=>c.onclick=()=>start(c.dataset.k));
+  show("m2")});
+$("m2back").onclick=()=>show("m1");
+$("toMenu").onclick=()=>{if(key)savedA[key]=a;show("m1")};
+
+function colorCase(){const c=CASES[key].col,pl=$("plotcard");pl.style.setProperty("--rc",c);const pi=$("rcPill");pi.style.background=c;pi.innerHTML='Gruppe '+(grp==="p"?"a > 0":"a < 0")+' · Bereich <span class="math">'+CASES[key].label+'</span>'}
+function start(k){
+  key=k;wide=false;half=CASES[k].half;n=CASES[k].g==="n"?2:3;a=savedA[k]!=null?savedA[k]:CASES[k].def;
+  $("sprintQ").innerHTML=SPRINT[grp].q;$("sprintTip").innerHTML=SPRINT[grp].tip;
+  $("unlock").textContent="Zweiten Bereich freischalten";$("unlock").disabled=false;
+  stage[k]=stage[k]||(grp==="n"?1:2);
+  colorCase();  show("test");applyStage();renderQuiz();resize();window.scrollTo(0,0);
+}
+function applyStage(){
+  const s1=grp==="n"&&stage[key]===1;
+  ["a","n2","n3"].forEach(id=>$(id).disabled=s1);
+  $("unlock").disabled=s1||wide;
+  const note=$("stageNote");
+  note.classList.remove("hide");
+  if(grp==="n")note.innerHTML=s1?"<b>Dein Auftrag, Schritt 1:</b> Eingestellt sind <span class='math'>a</span> = −1 und <span class='math'>n</span> = 2. Beschreibe die Veränderung vom Ausgangsgraphen <b>f</b> (blau) zum Graphen <b>g</b> (rot): Was passiert mit dem Graphen? Beantworte dann die Fragen. Danach geht es mit Schritt 2 weiter.":"<b>Dein Auftrag, Schritt 2:</b> Verändere den Wert von <span class='math'>a</span> und wechsle auch den Exponenten. Beschreibe die allgemeine Veränderung vom Ausgangsgraphen <b>f</b> (blau) zum Graphen <b>g</b> (rot), die <span class='math'>a</span> bewirkt, und zwar zusätzlich zu deinen Beobachtungen aus Schritt 1. Bearbeite zuerst die Fragen unter dem Graphen. Beschreibe danach in deiner eigenen Spalte der Tabelle die Veränderung von <b>f</b> zu <b>g</b>.";
+  else note.innerHTML="<b>Dein Auftrag:</b> Verändere den Wert von <span class='math'>a</span> und wechsle auch den Exponenten. Beschreibe die allgemeine Veränderung vom Ausgangsgraphen <b>f</b> (blau) zum Graphen <b>g</b> (rot), die <span class='math'>a</span> bewirkt. Bearbeite zuerst die Fragen unter dem Graphen. Beschreibe danach in deiner eigenen Spalte der Tabelle die Veränderung von <b>f</b> zu <b>g</b>.";
+  if(s1){n=2;a=-1}
+  applyRange();setN(n);
+}
+function applyRange(){
+  const r=range(),sl=$("a");sl.min=r.lo;sl.max=r.hi;sl.step=r.step;
+  const txt=wide?(grp==="p"?"Alle a > 0 (bis 5)":"Alle a < 0 (bis −5)"):(grp==="n"&&stage[key]===1?"🔒 Schritt 1: a = −1 ist fest eingestellt. Beantworte unten die Fragen, dann geht es weiter.":`Bereich ${CASES[key].label}. Der Wert ${grp==="p"?"a = 1":"a = −1"} ist als Vergleich erlaubt.`);
+  $("rangeNote").textContent=txt;setA(a);
+}
+$("unlock").onclick=()=>{wide=true;$("unlock").textContent="Beide Bereiche freigeschaltet ✓";$("unlock").disabled=true;applyRange()};
+
+/* ===== Graph ===== */
+const cv=$("cv"),ctx=cv.getContext("2d");
+const COL="#d1462f",REF="#2f5fd0";
+function resize(){cv.style.height=cv.getBoundingClientRect().width+"px";const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);draw()}
+function draw(){
+  if(!key)return;
+  const W=cv.width,H=cv.height,d=window.devicePixelRatio||1,m=half;
+  const X=x=>(x+m)/(2*m)*W,Y=y=>H-(y+m)/(2*m)*H;
+  ctx.clearRect(0,0,W,H);
+  const step=m>12?5:(m>6?2:1);
+  ctx.lineWidth=d;ctx.strokeStyle="#e6e9ef";ctx.beginPath();
+  for(let i=-Math.floor(m/step)*step;i<=m;i+=step){ctx.moveTo(X(i),0);ctx.lineTo(X(i),H);ctx.moveTo(0,Y(i));ctx.lineTo(W,Y(i))}
+  ctx.stroke();
+  ctx.strokeStyle="#333";ctx.fillStyle="#333";ctx.lineWidth=1.6*d;ctx.beginPath();
+  ctx.moveTo(0,Y(0));ctx.lineTo(W,Y(0));ctx.moveTo(X(0),0);ctx.lineTo(X(0),H);ctx.stroke();
+  const ah=9*d;ctx.beginPath();
+  ctx.moveTo(W,Y(0));ctx.lineTo(W-ah,Y(0)-ah/2);ctx.lineTo(W-ah,Y(0)+ah/2);ctx.closePath();
+  ctx.moveTo(X(0),0);ctx.lineTo(X(0)-ah/2,ah);ctx.lineTo(X(0)+ah/2,ah);ctx.closePath();ctx.fill();
+  ctx.font=(12*d)+"px -apple-system,system-ui,sans-serif";ctx.lineWidth=1.2*d;
+  const lab=v=>String(v).replace("-","−");
+  for(let i=-Math.floor((m-1)/step)*step;i<m;i+=step){
+    if(i===0)continue;
+    ctx.beginPath();ctx.moveTo(X(i),Y(0)-4*d);ctx.lineTo(X(i),Y(0)+4*d);ctx.stroke();
+    ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(lab(i),X(i),Y(0)+6*d);
+    ctx.beginPath();ctx.moveTo(X(0)-4*d,Y(i));ctx.lineTo(X(0)+4*d,Y(i));ctx.stroke();
+    ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(lab(i),X(0)-8*d,Y(i));
+  }
+  ctx.font="italic "+(14*d)+"px 'STIX Two Math','Cambria Math','Times New Roman',Times,serif";
+  ctx.textAlign="right";ctx.textBaseline="top";ctx.fillText("x",W-6*d,Y(0)+8*d);
+  ctx.textAlign="left";ctx.fillText("y",X(0)+10*d,4*d);
+  const plot=(k,color,w)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=w*d;ctx.lineJoin="round";ctx.beginPath();
+    const N=800;
+    for(let i=0;i<=N;i++){const x=-m+2*m*i/N,y=k*Math.pow(x,n);i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y))}
+    ctx.stroke();
+  };
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+  plot(1,REF,3);
+  plot(a,COL,3.4);
+  ctx.restore();
+  const tag=(k,t,color,side)=>{
+    ctx.font="italic 700 "+(17*d)+"px 'STIX Two Math','Cambria Math','Times New Roman',Times,serif";
+    ctx.fillStyle=color;ctx.textBaseline="middle";
+    for(let f=.92;f>.2;f-=.02){const x=side*m*f,y=k*Math.pow(x,n);
+      if(Math.abs(y)<m*.85){ctx.textAlign=side>0?"left":"right";ctx.fillText(t,X(x)+side*8*d,Y(y)-side*10*d*(y>=0?1:-1));break}}
+  };
+  tag(1,"f",REF,1);tag(a,"g",COL,-1);
+  /* Markierungen: x = ±1 (dunkel) und y = ±a (rot) */
+  ctx.lineWidth=2.4*d;ctx.strokeStyle="#1d2330";
+  [-1,1].forEach(v=>{if(Math.abs(v)<m-.2){ctx.beginPath();ctx.moveTo(X(v),Y(0)-8*d);ctx.lineTo(X(v),Y(0)+8*d);ctx.stroke()}});
+  ctx.strokeStyle=COL;ctx.fillStyle=COL;
+  ctx.font="italic 700 "+(15*d)+"px 'STIX Two Math','Cambria Math','Times New Roman',Times,serif";
+  ctx.textAlign="left";ctx.textBaseline="middle";
+  [[a,"a"],[-a,"−a"]].forEach(([v,t])=>{if(Math.abs(v)<m-.2){
+    ctx.beginPath();ctx.moveTo(X(0)-8*d,Y(v));ctx.lineTo(X(0)+8*d,Y(v));ctx.stroke();
+    ctx.fillText(t,X(0)+12*d,Y(v))}});
+}
+function setA(v,fromText){
+  if(!isFinite(v))return;const r=range();
+  a=Math.max(Math.min(r.lo,r.hi),Math.min(Math.max(r.lo,r.hi),Math.round(v*100)/100));
+  savedA[key]=a;
+  $("a").value=a;$("aval").textContent=de1(a);
+  $("term").innerHTML=`<div style="color:#2f5fd0"><b>f</b>(<i>x</i>) = <i>x</i><sup>${n}</sup></div><div style="color:#d1462f"><b>g</b>(<i>x</i>) = ${de1(a)} · <i>x</i><sup>${n}</sup></div>`;
+  draw();
+}
+function setN(v){
+  n=v;$("n2").setAttribute("aria-pressed",String(v===2));$("n3").setAttribute("aria-pressed",String(v===3));
+  setA(a);
+}
+$("n2").onclick=()=>setN(2);$("n3").onclick=()=>setN(3);
+$("a").addEventListener("input",()=>setA(+$("a").value));
+$("zin").onclick=()=>{half=Math.max(1,half/1.5);draw()};
+$("zout").onclick=()=>{half=Math.min(30,half*1.5);draw()};
+/* Formulierungshilfen (Wortbausteine, für alle Fälle gleich) */
+const HELP=[
+ ["Satzanfänge",["Im Vergleich zum Ausgangsgraphen …","Der Graph von g ist …","Für x = 1 liegt der Graph bei …","Für x &gt; 0 gilt: g(x) … f(x)","Wenn a größer / kleiner als … ist, dann …","Die Funktionswerte werden mit a multipliziert."]],
+ ["Veränderung",["gestreckt","gestaucht","steiler","flacher","in y-Richtung","unverändert","nach oben / unten geöffnet"]],
+ ["Spiegelung",["gespiegelt an der x-Achse","gespiegelt an der y-Achse","gespiegelt am Ursprung (Punktspiegelung)"]],
+ ["Symmetrie",["achsensymmetrisch zur y-Achse","achsensymmetrisch zur x-Achse","punktsymmetrisch zum Ursprung (0 | 0)","nicht symmetrisch","bleibt erhalten","ändert sich"]],
+ ["Werte von a",["a positiv","a negativ","a zwischen 0 und 1","a größer als 1","a zwischen −1 und 0","a kleiner als −1"]],
+ ["Punkte",["Ursprung (0 | 0)","(1 | 1)","(1 | a)","(−1 | a) bzw. (−1 | −a)","oberhalb der x-Achse","unterhalb der x-Achse"]]
+];
+$("help").innerHTML=HELP.map(([h,l])=>`<h3>${h}</h3><div class="chips">${l.map(t=>`<span>${t}</span>`).join("")}</div>`).join("");
+$("helpBtn").onclick=()=>{const o=$("help").classList.toggle("hide")===false;$("helpBtn").setAttribute("aria-expanded",String(o));$("helpBtn").textContent=o?"Formulierungshilfen ausblenden":"Formulierungshilfen anzeigen"};
+window.addEventListener("resize",resize);
+window.addEventListener("orientationchange",()=>setTimeout(resize,250));
+if("ResizeObserver" in window)new ResizeObserver(()=>resize()).observe(cv);
+
+/* ===== Fragen ===== */
+function renderQuiz(){
+  const items=QUIZ[key],st=qstate[key],root=$("quiz");root.innerHTML="";
+  const stg=stage[key];
+  items.forEach((item,qi)=>{
+    if((item.s||1)>stg)return;
+    const s=st[qi],card=document.createElement("section");card.className="card q";
+    const L="ABCDEF";
+    let html=`<h3>${item.t}</h3><p class="task">${item.q}</p><p class="hint">${W}</p>`;
+    html+=item.o.map((txt,oi)=>{
+      let cls="opt";
+      if(s.done){const isC=item.c.includes(oi),isS=s.sel.has(oi);if(isS&&isC)cls+=" ok";else if(isS&&!isC)cls+=" bad";else if(!isS&&isC)cls+=" miss"}
+      return `<label class="${cls}"><span class="l">${L[oi]}</span><input type="checkbox" data-qi="${qi}" data-oi="${oi}" ${s.sel.has(oi)?"checked":""} ${s.done?"disabled":""}><span>${txt}</span></label>`;
+    }).join("");
+    let fb="",fbc="";
+    if(s.solved){fb="Richtig!";fbc="ok"}
+    else if(s.done){fb="Leider nicht richtig. Die richtigen Antworten sind markiert.";fbc="bad"}
+    else if(s.tries<MAX_TRIES){fb="Nicht ganz richtig. Versuche es noch einmal.";fbc="bad"}
+    html+=`<div class="row"><button class="btn" data-check="${qi}" ${s.done||s.sel.size===0?"disabled":""}>Antwort überprüfen (${s.tries})</button><div class="fb ${fbc}" role="status">${fb}</div></div>`;
+    card.innerHTML=html;root.appendChild(card);
+  });
+  root.querySelectorAll("input[type=checkbox]").forEach(cb=>cb.addEventListener("change",e=>{
+    const qi=+e.target.dataset.qi,oi=+e.target.dataset.oi,s=qstate[key][qi];
+    e.target.checked?s.sel.add(oi):s.sel.delete(oi);
+    root.querySelector(`[data-check="${qi}"]`).disabled=s.sel.size===0;
+  }));
+  root.querySelectorAll("[data-check]").forEach(b=>b.addEventListener("click",()=>check(+b.dataset.check)));
+  const vis=items.map((it,i)=>i).filter(i=>(items[i].s||1)<=stg);
+  const nOk=vis.filter(i=>st[i].solved).length;
+  $("sum").textContent=`Richtig beantwortet: ${nOk} von ${vis.length}`;
+  if(stg===1&&grp==="n"){
+    const all=vis.every(i=>st[i].done);
+    const c=document.createElement("section");c.className="card";
+    c.innerHTML=`<b>Schritt 1 geschafft?</b><p style="margin:4px 0 8px">Wenn du alle Fragen beantwortet hast, kannst du in Schritt 2 den Wert von <i class="math">a</i> und den Exponenten verändern.</p><button class="btn" id="toStage2" type="button" ${all?"":"disabled"}>Weiter zu Schritt 2</button>`;
+    root.appendChild(c);
+    $("toStage2").onclick=()=>{stage[key]=2;applyStage();renderQuiz();window.scrollTo(0,0)};
+  }
+}
+function check(qi){
+  const item=QUIZ[key][qi],s=qstate[key][qi];
+  const ok=s.sel.size===item.c.length&&item.c.every(i=>s.sel.has(i));
+  s.tries--;if(ok){s.solved=true;s.done=true}else if(s.tries<=0){s.done=true}
+  renderQuiz();
+}
+show("m1");
+</script>
+</body>
+</html>
